@@ -19,8 +19,15 @@
  * not read any moves.
  */
 void read_board(FILE *fp, int board[][MAX_SIZE], int *rows, int *cols) {
-    // TODO: Read rows and cols from first line
-    // TODO: Read the board values into the 2D array board
+    // Read rows and cols from first line
+    fscanf(fp, "%d %d", rows, cols);
+
+    // Read the board values into the 2D array board
+    for (int i = 0; i < *rows; i++) {
+        for (int j = 0; j < *cols; j++) {
+            fscanf(fp, "%d", &board[i][j]);
+        }
+    }
 }
 
 /**
@@ -28,7 +35,11 @@ void read_board(FILE *fp, int board[][MAX_SIZE], int *rows, int *cols) {
  * rows and cols are the dimensions of the array.
  */
 void initialize_visible(int visible[][MAX_SIZE], int rows, int cols) {
-    // TODO: Implement this function.
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) {
+            visible[i][j] = 0;
+        }
+    }
 }
 
 /**
@@ -41,7 +52,29 @@ void initialize_visible(int visible[][MAX_SIZE], int rows, int cols) {
  * Hint: Be careful with boundary checks!
  */
 void calculate_numbers(int board[][MAX_SIZE], int rows, int cols) {
-    // TODO: Implement this function.
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) {
+            if (board[i][j] == -1) {
+                continue;
+            }
+            int count = 0;
+            for (int di = -1; di <= 1; di++) {
+                for (int dj = -1; dj <= 1; dj++) {
+                    if (di == 0 && dj == 0) {
+                        continue;
+                    }
+                    int ni = i + di;
+                    int nj = j + dj;
+                    if (ni >= 0 && ni < rows && nj >= 0 && nj < cols) {
+                        if (board[ni][nj] == -1) {
+                            count++;
+                        }
+                    }
+                }
+            }
+            board[i][j] = count;
+        }
+    }
 }
 
 /**
@@ -55,8 +88,25 @@ void calculate_numbers(int board[][MAX_SIZE], int rows, int cols) {
 void flood_fill(int board[][MAX_SIZE], int visible[][MAX_SIZE],
                 int rows, int cols, int row, int col) {
 
-    // TODO: Implement this function
+    if (row < 0 || row >= rows || col < 0 || col >= cols) {
+        return;
+    }
+    if (visible[row][col] == 1) {
+        return;
+    }
 
+    visible[row][col] = 1;
+
+    if (board[row][col] == 0) {
+        for (int di = -1; di <= 1; di++) {
+            for (int dj = -1; dj <= 1; dj++) {
+                if (di == 0 && dj == 0) {
+                    continue;
+                }
+                flood_fill(board, visible, rows, cols, row + di, col + dj);
+            }
+        }
+    }
 }
 
 /**
@@ -70,7 +120,15 @@ void flood_fill(int board[][MAX_SIZE], int visible[][MAX_SIZE],
  */
 void reveal_cell(int board[][MAX_SIZE], int visible[][MAX_SIZE],
                  int rows, int cols, int row, int col) {
-    // TODO: Implement this function.
+    if (visible[row][col] == 1) {
+        return;
+    }
+
+    visible[row][col] = 1;
+
+    if (board[row][col] == 0) {
+        flood_fill(board, visible, rows, cols, row, col);
+    }
 }
 
 /**
@@ -81,9 +139,23 @@ void reveal_cell(int board[][MAX_SIZE], int visible[][MAX_SIZE],
  * NOTE: Add a space between each cell in the output. See the handout for 
  * example output
  */
-void print_board(int board[][MAX_SIZE], int visible[][MAX_SIZE], 
+void print_board(int board[][MAX_SIZE], int visible[][MAX_SIZE],
                  int rows, int cols) {
-    // TODO: Implement this function
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) {
+            if (j > 0) {
+                printf(" ");
+            }
+            if (visible[i][j] == 0) {
+                printf(".");
+            } else if (board[i][j] == -1) {
+                printf("M");
+            } else {
+                printf("%d", board[i][j]);
+            }
+        }
+        printf("\n");
+    }
 }
 
 /**
@@ -93,8 +165,23 @@ void print_board(int board[][MAX_SIZE], int visible[][MAX_SIZE],
  *   -1 if a mine is visible (loss), and
  *    0 otherwise.
  */
-int check_game_over(int board[][MAX_SIZE], int visible[][MAX_SIZE], 
+int check_game_over(int board[][MAX_SIZE], int visible[][MAX_SIZE],
                     int rows, int cols) {
-    // TODO: Implement this function 
-    return 0; // replace the return value when implemented.
+    int all_safe_visible = 1;
+
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) {
+            if (visible[i][j] == 1 && board[i][j] == -1) {
+                return -1;
+            }
+            if (visible[i][j] == 0 && board[i][j] != -1) {
+                all_safe_visible = 0;
+            }
+        }
+    }
+
+    if (all_safe_visible) {
+        return 1;
+    }
+    return 0;
 }
