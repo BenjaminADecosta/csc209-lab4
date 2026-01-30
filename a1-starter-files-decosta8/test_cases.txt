@@ -1,0 +1,57 @@
+1. Test win condition by revealing all safe cells one by one
+
+A 2x2 board with a mine in the top-left corner. The other three cells all have 1 adjacent mine, so clicking them doesn't trigger flood fill. The player clicks each safe cell individually until all are revealed and the game is won.
+
+Expected output: Each click reveals a cell showing "1". After the third click, all safe cells are visible and the game prints "Game is won!"
+
+Files: test4_input.txt, test4_expected.txt
+
+---
+
+2. Test flood fill winning the game with one click
+
+A 3x4 board with one mine in the bottom-left corner. The player clicks cell (0,3) which has 0 adjacent mines. The flood fill spreads through all the connected 0-cells and reveals their neighbors too. One click reveals all safe cells.
+
+Expected output: The flood fill reveals everything except the mine. Game prints "Game is won!"
+
+Files: test5_input.txt, test5_expected.txt
+
+---
+
+3. Test flood fill starting from a corner
+
+A 3x3 board with one mine in the top-right corner. The player clicks cell (2,0) in the opposite corner, which has 0 adjacent mines. The flood fill spreads across the whole board except the mine.
+
+Expected output: All safe cells are revealed with one click, leaving only the mine hidden. Game prints "Game is won!"
+
+Files: test6_input.txt, test6_expected.txt
+
+---
+
+4. Test board with only mines
+
+A 1x1 board containing just a mine. Since there are no safe cells to reveal, the game ends in a win immediately before any moves happen. This is an edge case.
+
+Expected output: Game prints "Game is won!" right away because there are no safe cells.
+
+Files: test7_input.txt, test7_expected.txt
+
+---
+
+5. Test smallest possible safe board
+
+A 1x1 board with just one safe cell and no mines. The player clicks it and wins. The cell has no neighbors so its value is 0.
+
+Expected output: The cell shows "0" and the game prints "Game is won!"
+
+Files: test8_input.txt, test8_expected.txt
+
+---
+
+6. Test bigger board with multiple clicks and flood fills
+
+A 4x4 board with two mines. The player makes several clicks - some trigger flood fill, some just reveal single numbered cells. Tests that flood fill works correctly multiple times and that the win condition is detected after revealing all safe cells.
+
+Expected output: Multiple moves gradually reveal the board. Flood fills happen when clicking 0-cells. After all safe cells are revealed, game prints "Game is won!"
+
+Files: test9_input.txt, test9_expected.txt

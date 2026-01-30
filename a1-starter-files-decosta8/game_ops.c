@@ -124,10 +124,10 @@ void reveal_cell(int board[][MAX_SIZE], int visible[][MAX_SIZE],
         return;
     }
 
-    visible[row][col] = 1;
-
     if (board[row][col] == 0) {
         flood_fill(board, visible, rows, cols, row, col);
+    } else {
+        visible[row][col] = 1;
     }
 }
 
